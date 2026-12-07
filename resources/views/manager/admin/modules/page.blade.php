@@ -20,6 +20,37 @@
     <strong>Migration status:</strong> this module is routed through Laravel, uses the application session/CSRF layer, and reads its configured database source with the Query Builder. The original source is preserved in <code>storage/legacy-source/</code> for feature-by-feature reconciliation.
 </div>
 
+@if ($key === 'mywallets')
+    <div class="card panel">
+        <div class="panel-head">
+            <h2>Add wallet address</h2>
+        </div>
+        <form method="POST" action="{{ route('admin.operation', ['operation' => 'addwallet']) }}">
+            @csrf
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
+                <div>
+                    <label for="wallet_address" style="font-size:12px;font-weight:600">Wallet address</label>
+                    <input id="wallet_address" name="wallet_address" value="{{ old('wallet_address') }}" required maxlength="2048" placeholder="Enter wallet address" style="width:100%;margin-top:7px;padding:11px;border:1px solid var(--line);border-radius:10px">
+                </div>
+                <div>
+                    <label for="wallet_type" style="font-size:12px;font-weight:600">Wallet type / Currency</label>
+                    <input id="wallet_type" name="wallet_type" value="{{ old('wallet_type') }}" required maxlength="100" placeholder="e.g. BTC, USDT, ETH" style="width:100%;margin-top:7px;padding:11px;border:1px solid var(--line);border-radius:10px">
+                </div>
+                <div>
+                    <label for="network" style="font-size:12px;font-weight:600">Network</label>
+                    <select id="network" name="network" required style="width:100%;margin-top:7px;padding:11px;border:1px solid var(--line);border-radius:10px">
+                        <option value="">Select network</option>
+                        @foreach (['No Network (native currency)', 'Bitcoin', 'Ethereum (ERC20)', 'BNB Smart Chain (BEP20)', 'TRON (TRC20)', 'Solana', 'Polygon', 'Arbitrum One', 'Optimism', 'Base', 'XRP Ledger', 'Litecoin', 'Dogecoin', 'Stellar'] as $networkOption)
+                            <option value="{{ $networkOption }}" @selected(old('network') === $networkOption)>{{ $networkOption }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <button class="btn btn-primary" style="margin-top:16px" type="submit">Add wallet address</button>
+        </form>
+    </div>
+@endif
+
 @if ($table)
     <div class="card panel">
         <div class="panel-head">
