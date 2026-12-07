@@ -126,7 +126,7 @@ class AdminController extends Controller
                     return back()->withInput()->with('error', 'The wallet table is missing a column for '.str_replace('_', ' ', $input).'.');
                 }
 
-                $insert[$column] = $data[$input] ?? null;
+                $insert[$column] = $data[$input] ?? '';
             }
 
             if (isset($normalized['createdat'])) {
