@@ -38,7 +38,7 @@
                 </div>
                 <div>
                     <label for="network" style="font-size:12px;font-weight:600">Network</label>
-                    <input id="network" name="network" type="text" value="{{ old('network') }}" required maxlength="100" placeholder="e.g. TRC20, ERC20, BEP20, or leave as No Network" style="width:100%;margin-top:7px;padding:11px;border:1px solid var(--line);border-radius:10px">
+                    <input id="network" name="network" type="text" value="{{ old('network') }}" maxlength="100" placeholder="e.g. TRC20, ERC20, BEP20, or leave as No Network" style="width:100%;margin-top:7px;padding:11px;border:1px solid var(--line);border-radius:10px">
                 </div>
             </div>
             <button class="btn btn-primary" style="margin-top:16px" type="submit">Add wallet address</button>
