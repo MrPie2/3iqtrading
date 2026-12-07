@@ -41,6 +41,7 @@ class AdminController extends Controller
         $table = $this->resolveTable($key, $meta['table'] ?? null);
         $rows = [];
         $columns = [];
+        $schemaColumns = [];
 
         if ($table !== null) {
             try {
@@ -54,6 +55,7 @@ class AdminController extends Controller
                 $columns = $rows
                     ? array_keys($rows[0])
                     : Schema::getColumnListing($table);
+                $schemaColumns = Schema::getColumns($table);
             } catch (\Throwable $e) {
                 Log::error('Manager module database read failed', [
                     'module' => $key,
@@ -69,6 +71,7 @@ class AdminController extends Controller
             'meta' => $meta,
             'rows' => $rows,
             'columns' => $columns,
+            'schemaColumns' => $schemaColumns,
             'table' => $table,
             'key' => $key,
         ]);
@@ -88,6 +91,81 @@ class AdminController extends Controller
                 'success' => false,
                 'message' => 'Unknown admin operation.',
             ], 404);
+        }
+
+        if ($key === 'addplan') {
+            $table = $this->resolveTable('investmentplan', 'investmentplans');
+            abort_unless($table, 404, 'Investment plan storage is unavailable.');
+
+            $schemaColumns = Schema::getColumns($table);
+            $rules = ['plan_fields' => ['required', 'array']];
+            $fillable = [];
+
+            foreach ($schemaColumns as $column) {
+                $name = $column['name'];
+                $type = strtolower($column['type'] ?? 'string');
+
+                if (in_array(strtolower($name), ['id', 'created_at', 'updated_at'], true) || !empty($column['auto_increment'])) {
+                    continue;
+                }
+
+                $fillable[] = $name;
+                $fieldRules = [];
+                $required = empty($column['nullable']) && ($column['default'] ?? null) === null;
+
+                $fieldRules[] = $required ? 'required' : 'nullable';
+
+                if (str_contains($type, 'json')) {
+                    $fieldRules[] = 'json';
+                } elseif (preg_match('/int|bool/', $type)) {
+                    $fieldRules[] = 'integer';
+                } elseif (preg_match('/decimal|numeric|float|double|real/', $type)) {
+                    $fieldRules[] = 'numeric';
+                } elseif (str_contains($type, 'date') || str_contains($type, 'time')) {
+                    $fieldRules[] = 'string';
+                    $fieldRules[] = 'max:100';
+                } else {
+                    $fieldRules[] = 'string';
+                    $fieldRules[] = 'max:'.(str_contains($type, 'char') ? 255 : 10000);
+                }
+
+                $rules['plan_fields.'.$name] = $fieldRules;
+            }
+
+            $validated = $request->validate($rules);
+            $submitted = $validated['plan_fields'] ?? [];
+            $insert = [];
+
+            foreach ($fillable as $name) {
+                if (!array_key_exists($name, $submitted)) {
+                    continue;
+                }
+
+                $value = $submitted[$name];
+
+                if ($value === '' && !empty($schemaColumns[array_search($name, array_column($schemaColumns, 'name'))]['nullable'])) {
+                    $value = null;
+                }
+
+                $insert[$name] = $value;
+            }
+
+            if (Schema::hasColumn($table, 'created_at')) {
+                $insert['created_at'] = now();
+            }
+            if (Schema::hasColumn($table, 'updated_at')) {
+                $insert['updated_at'] = now();
+            }
+
+            $planId = DB::table($table)->insertGetId($insert);
+
+            Log::info('Admin added an investment plan', [
+                'plan_id' => $planId,
+                'admin_id' => session('Boss_id'),
+                'table' => $table,
+            ]);
+
+            return back()->with('success', 'Investment plan added successfully.');
         }
 
         if ($key === 'addwallet') {
