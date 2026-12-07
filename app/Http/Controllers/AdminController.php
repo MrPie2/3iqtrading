@@ -94,7 +94,7 @@ class AdminController extends Controller
             $data = $request->validate([
                 'wallet_address' => ['required', 'string', 'max:2048'],
                 'wallet_type' => ['required', 'string', 'max:100'],
-                'network' => ['required', 'string', 'max:100'],
+                'network' => ['nullable', 'string', 'max:100'],
             ]);
 
             $table = $this->resolveTable('mywallets', 'walletaddress');
@@ -126,7 +126,7 @@ class AdminController extends Controller
                     return back()->withInput()->with('error', 'The wallet table is missing a column for '.str_replace('_', ' ', $input).'.');
                 }
 
-                $insert[$column] = $data[$input];
+                $insert[$column] = $data[$input] ?? null;
             }
 
             if (isset($normalized['createdat'])) {
