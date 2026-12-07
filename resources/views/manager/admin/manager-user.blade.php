@@ -36,8 +36,12 @@
 
 @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
 @if(session('error'))<div class="alert alert-danger">{{ session('error') }}</div>@endif
+@if(session('temporary_password'))<div class="alert alert-warning"><strong>Temporary password — shown once:</strong><div class="d-flex align-items-center gap-2 mt-2"><code id="temporaryInvestorPassword" class="fs-5">{{ session('temporary_password') }}</code><button type="button" class="btn btn-sm btn-dark" onclick="navigator.clipboard.writeText(document.getElementById('temporaryInvestorPassword').innerText).then(()=>this.innerText='Copied')">Copy password</button></div><small>Share this only with the verified account owner. Ask them to sign in and change it immediately.</small></div>@endif
 
 <div class="user-actions">
+    <div class="admin-action"><h3><i class="bi bi-key me-1"></i> Password recovery</h3><p>Generate a new temporary password. The existing password cannot be viewed because it is securely hashed.</p>
+        <form method="POST" action="{{ route('admin.user.action',$investor->id) }}" onsubmit="return confirm('Reset this user password? Their current password will stop working immediately.')">@csrf<input type="hidden" name="action" value="reset_password"><button class="btn btn-warning">Generate temporary password</button></form>
+    </div>
     <div class="admin-action"><h3><i class="bi bi-lock me-1"></i> Account access</h3><p>Lock or unlock login access.</p>
         <form method="POST" action="{{ route('admin.user.action',$investor->id) }}"><input type="hidden" name="action" value="{{ $investor->LockStatus ? 'unlock':'lock' }}">@csrf<button class="btn {{ $investor->LockStatus ? 'btn-primary':'btn-danger' }}">{{ $investor->LockStatus ? 'Unlock account':'Lock account' }}</button></form>
     </div>
