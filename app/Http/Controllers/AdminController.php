@@ -90,6 +90,60 @@ class AdminController extends Controller
             ], 404);
         }
 
+        if ($key === 'addwallet') {
+            $data = $request->validate([
+                'wallet_address' => ['required', 'string', 'max:2048'],
+                'wallet_type' => ['required', 'string', 'max:100'],
+                'network' => ['required', 'string', 'max:100'],
+            ]);
+
+            $table = $this->resolveTable('mywallets', 'walletaddress');
+            abort_unless($table, 404, 'Wallet address storage is unavailable.');
+
+            $normalized = [];
+            foreach (Schema::getColumnListing($table) as $column) {
+                $normalized[strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $column))] = $column;
+            }
+
+            $fieldCandidates = [
+                'wallet_address' => ['walletaddress', 'wallet_address', 'address', 'wallet'],
+                'wallet_type' => ['wallettype', 'wallet_type', 'currency', 'type'],
+                'network' => ['network', 'walletnetwork', 'wallet_network', 'chain'],
+            ];
+
+            $insert = [];
+            foreach ($fieldCandidates as $input => $candidates) {
+                $column = null;
+                foreach ($candidates as $candidate) {
+                    $candidate = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $candidate));
+                    if (isset($normalized[$candidate])) {
+                        $column = $normalized[$candidate];
+                        break;
+                    }
+                }
+
+                if (!$column) {
+                    return back()->withInput()->with('error', 'The wallet table is missing a column for '.str_replace('_', ' ', $input).'.');
+                }
+
+                $insert[$column] = $data[$input];
+            }
+
+            if (isset($normalized['createdat'])) {
+                $insert[$normalized['createdat']] = now();
+            }
+
+            $walletId = DB::table($table)->insertGetId($insert);
+
+            Log::info('Admin added a wallet address', [
+                'wallet_id' => $walletId,
+                'admin_id' => session('Boss_id'),
+                'table' => $table,
+            ]);
+
+            return back()->with('success', 'Wallet address added successfully.');
+        }
+
         if ($key === 'deletewallet') {
             $data = $request->validate([
                 'id' => ['required', 'integer', 'min:1'],
