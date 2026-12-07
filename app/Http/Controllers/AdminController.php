@@ -238,7 +238,7 @@ class AdminController extends Controller
 
             try {
                 $deleted = DB::table($table)->where('id', $data['id'])->delete();
-            } catch (\\Illuminate\\Database\\QueryException $e) {
+            } catch (\Illuminate\Database\QueryException $e) {
                 Log::warning('Admin investment plan deletion was blocked', [
                     'plan_id' => $data['id'],
                     'admin_id' => session('Boss_id'),
