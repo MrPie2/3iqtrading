@@ -90,6 +90,29 @@ class AdminController extends Controller
             ], 404);
         }
 
+        if ($key === 'deletewallet') {
+            $data = $request->validate([
+                'id' => ['required', 'integer', 'min:1'],
+            ]);
+
+            $table = $this->resolveTable('mywallets', 'walletaddress');
+            abort_unless($table && Schema::hasColumn($table, 'id'), 404, 'Wallet address storage is unavailable.');
+
+            $deleted = DB::table($table)->where('id', $data['id'])->delete();
+
+            if (!$deleted) {
+                return back()->with('error', 'Wallet address was not found or has already been deleted.');
+            }
+
+            Log::warning('Admin deleted a wallet address', [
+                'wallet_id' => $data['id'],
+                'admin_id' => session('Boss_id'),
+                'table' => $table,
+            ]);
+
+            return back()->with('success', 'Wallet address deleted successfully.');
+        }
+
         Log::info('Admin operation requested', [
             'operation' => $key,
             'admin_id' => session('Boss_id'),
