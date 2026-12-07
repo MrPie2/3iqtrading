@@ -228,6 +228,39 @@ class AdminController extends Controller
             return back()->with('success', 'Wallet address added successfully.');
         }
 
+        if ($key === 'deleteplan') {
+            $data = $request->validate([
+                'id' => ['required', 'integer', 'min:1'],
+            ]);
+
+            $table = $this->resolveTable('investmentplan', 'investmentplans');
+            abort_unless($table && Schema::hasColumn($table, 'id'), 404, 'Investment plan storage is unavailable.');
+
+            try {
+                $deleted = DB::table($table)->where('id', $data['id'])->delete();
+            } catch (\\Illuminate\\Database\\QueryException $e) {
+                Log::warning('Admin investment plan deletion was blocked', [
+                    'plan_id' => $data['id'],
+                    'admin_id' => session('Boss_id'),
+                    'error' => $e->getMessage(),
+                ]);
+
+                return back()->with('error', 'This plan cannot be deleted because it is being used by existing investment records.');
+            }
+
+            if (!$deleted) {
+                return back()->with('error', 'Investment plan was not found or has already been deleted.');
+            }
+
+            Log::warning('Admin deleted an investment plan', [
+                'plan_id' => $data['id'],
+                'admin_id' => session('Boss_id'),
+                'table' => $table,
+            ]);
+
+            return back()->with('success', 'Investment plan deleted successfully.');
+        }
+
         if ($key === 'deletewallet') {
             $data = $request->validate([
                 'id' => ['required', 'integer', 'min:1'],
