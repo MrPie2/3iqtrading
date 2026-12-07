@@ -8,6 +8,7 @@ use App\Models\ProofDocument;
 use App\Models\WalletAddress;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class WalletController extends Controller
 {
@@ -42,6 +43,34 @@ class WalletController extends Controller
         ]);
 
         return response()->json(['ok' => true, 'message' => 'Bank added successfully.', 'id' => $bank->id]);
+    }
+
+    public function storeCryptoDeposit(Request $request)
+    {
+        $data = $request->validate([
+            'wallet_id' => ['required', 'integer', 'exists:walletaddress,id'],
+            'amount' => ['required', 'numeric', 'min:0.01', 'max:1000000000'],
+            'transaction_hash' => ['required', 'string', 'max:255'],
+            'proof_image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ]);
+
+        $investor = Auth::guard('investor')->user();
+        $wallet = WalletAddress::findOrFail($data['wallet_id']);
+        $proofPath = $request->file('proof_image')->store('deposit-proofs', 'public');
+
+        $deposit = Deposit::create([
+            'Investor_id' => $investor->Investor_id,
+            'Amount_Deposited' => $data['amount'],
+            'Date' => now(),
+            'Status' => 0,
+            'Payment_Method' => 'Crypto',
+            'Wallet_Address' => $wallet->WalletAddress,
+            'Network' => $wallet->Network,
+            'Transaction_Hash' => $data['transaction_hash'],
+            'Proof_Picture' => $proofPath,
+        ]);
+
+        return redirect()->route('deposits')->with('success', 'Your crypto deposit has been submitted and is awaiting verification.');
     }
 
     public function uploadProof(Request $request)
