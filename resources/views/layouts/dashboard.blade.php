@@ -35,6 +35,7 @@
 <a href="{{ route('market') }}" class="{{ request()->routeIs('market*') ? 'active' : '' }}"><i class="bi bi-bar-chart-line-fill"></i>Markets</a>
 <a href="{{ route('investments.plans') }}"><i class="bi bi-lightning-charge-fill"></i>Invest</a>
 <a href="{{ route('investments.contracts') }}"><i class="bi bi-layers-fill"></i>Positions</a>
+<a href="{{ route('deposit') }}" class="{{ request()->routeIs('deposit') ? 'active' : '' }}"><i class="bi bi-plus-circle-fill"></i>Make a Deposit</a>
 <a href="{{ route('wallet') }}"><i class="bi bi-wallet2"></i>Wallet</a>
 <a href="{{ route('transfer') }}"><i class="bi bi-arrow-left-right"></i>Transfer</a>
 <a href="{{ route('referrals') }}"><i class="bi bi-people-fill"></i>Referrals</a>
@@ -58,7 +59,7 @@
 <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2-fill"></i><span>Home</span></a>
 <a href="{{ route('market') }}" class="{{ request()->routeIs('market*') ? 'active' : '' }}"><i class="bi bi-bar-chart-line-fill"></i><span>Markets</span></a>
 <a href="{{ route('investments.plans') }}"><i class="bi bi-plus-circle-fill"></i><span>Invest</span></a>
-<a href="{{ route('wallet') }}" class="{{ request()->routeIs('wallet') ? 'active' : '' }}"><i class="bi bi-wallet2"></i><span>Wallet</span></a>
+<a href="{{ route('deposit') }}" class="{{ request()->routeIs('deposit') ? 'active' : '' }}"><i class="bi bi-plus-circle-fill"></i><span>Deposit</span></a>
 <a href="{{ route('profile') }}"><i class="bi bi-person-circle"></i><span>Account</span></a>
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
