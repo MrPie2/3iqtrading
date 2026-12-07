@@ -38,12 +38,7 @@
                 </div>
                 <div>
                     <label for="network" style="font-size:12px;font-weight:600">Network</label>
-                    <select id="network" name="network" required style="width:100%;margin-top:7px;padding:11px;border:1px solid var(--line);border-radius:10px">
-                        <option value="">Select network</option>
-                        @foreach (['No Network (native currency)', 'Bitcoin', 'Ethereum (ERC20)', 'BNB Smart Chain (BEP20)', 'TRON (TRC20)', 'Solana', 'Polygon', 'Arbitrum One', 'Optimism', 'Base', 'XRP Ledger', 'Litecoin', 'Dogecoin', 'Stellar'] as $networkOption)
-                            <option value="{{ $networkOption }}" @selected(old('network') === $networkOption)>{{ $networkOption }}</option>
-                        @endforeach
-                    </select>
+                    <input id="network" name="network" type="text" value="{{ old('network') }}" required maxlength="100" placeholder="e.g. TRC20, ERC20, BEP20, or leave as No Network" style="width:100%;margin-top:7px;padding:11px;border:1px solid var(--line);border-radius:10px">
                 </div>
             </div>
             <button class="btn btn-primary" style="margin-top:16px" type="submit">Add wallet address</button>
