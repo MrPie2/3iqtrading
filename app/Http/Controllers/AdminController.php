@@ -100,6 +100,7 @@ class AdminController extends Controller
             $schemaColumns = Schema::getColumns($table);
             $rules = ['plan_fields' => ['required', 'array']];
             $fillable = [];
+            $columnMetadata = [];
 
             foreach ($schemaColumns as $column) {
                 $name = $column['name'];
@@ -110,6 +111,7 @@ class AdminController extends Controller
                 }
 
                 $fillable[] = $name;
+                $columnMetadata[$name] = $column;
                 $fieldRules = [];
                 $required = empty($column['nullable']) && ($column['default'] ?? null) === null;
 
@@ -143,8 +145,12 @@ class AdminController extends Controller
 
                 $value = $submitted[$name];
 
-                if ($value === '' && !empty($schemaColumns[array_search($name, array_column($schemaColumns, 'name'))]['nullable'])) {
-                    $value = null;
+                if ($value === '') {
+                    if (!empty($columnMetadata[$name]['nullable'])) {
+                        $value = null;
+                    } elseif (($columnMetadata[$name]['default'] ?? null) !== null) {
+                        continue;
+                    }
                 }
 
                 $insert[$name] = $value;
