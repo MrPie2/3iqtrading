@@ -14,6 +14,8 @@ use App\Models\Withdrawal;
 use App\Services\AdminUserService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AdminUserController extends Controller
 {
@@ -50,7 +52,7 @@ class AdminUserController extends Controller
     public function action(Request $request, Investor $investor)
     {
         $action = $request->validate([
-            'action' => 'required|in:lock,unlock,verify,upgrade,deposit,profit,reduce_balance,signal,swift,notification,mail,withdrawal_ban,withdrawal_unban,delete',
+            'action' => 'required|in:reset_password,lock,unlock,verify,upgrade,deposit,profit,reduce_balance,signal,swift,notification,mail,withdrawal_ban,withdrawal_unban,delete',
             'amount' => 'nullable|numeric|min:0.01',
             'level' => 'nullable|integer|min:0|max:100',
             'signal' => 'nullable|string|max:100',
@@ -61,6 +63,16 @@ class AdminUserController extends Controller
 
         try {
             switch ($action['action']) {
+                case 'reset_password':
+                    $temporaryPassword = Str::random(16);
+                    $investor->forceFill(['Password' => Hash::make($temporaryPassword)])->save();
+                    \Illuminate\Support\Facades\Log::warning('Admin reset an investor password', [
+                        'investor_id' => $this->service->investorId($investor),
+                        'admin_id' => session('Boss_id'),
+                    ]);
+                    return back()
+                        ->with('success', 'Password reset successfully. Copy the temporary password now and share it with the verified account owner through a secure channel.')
+                        ->with('temporary_password', $temporaryPassword);
                 case 'lock': $this->service->lock($investor, true); $message='Account locked.'; break;
                 case 'unlock': $this->service->lock($investor, false); $message='Account unlocked.'; break;
                 case 'verify': $this->service->verify($investor); $message='Account manually verified.'; break;
