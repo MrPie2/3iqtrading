@@ -46,7 +46,7 @@
                             <tr>
                                 @foreach ($columns as $column)
                                     <td title="{{ is_scalar($row[$column] ?? null) ? $row[$column] : '' }}">
-                                        {{ is_scalar($row[$column] ?? null) ? \\Illuminate\\Support\\Str::limit((string) $row[$column], 90) : '—' }}
+                                        {{ is_scalar($row[$column] ?? null) ? \Illuminate\Support\Str::limit((string) $row[$column], 90) : '—' }}
                                     </td>
                                 @endforeach
 
