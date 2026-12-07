@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Referral;
+use App\Models\WalletAddress;
+use App\Models\Deposit;
 use Illuminate\Support\Facades\Auth;
 
 class LegacyController extends Controller
@@ -16,7 +18,9 @@ class LegacyController extends Controller
     public function deposit()
     {
         $investor = Auth::guard('investor')->user();
-        return view('dashboard.wallet.deposit', compact('investor'));
+        $wallets = WalletAddress::latest('id')->get();
+        $deposits = Deposit::where('Investor_id', $investor->Investor_id)->latest('id')->limit(5)->get();
+        return view('dashboard.wallet.deposit', compact('investor', 'wallets', 'deposits'));
     }
 
     public function referral()
