@@ -105,7 +105,7 @@
                                 <th>{{ $column }}</th>
                             @endforeach
 
-                            @if ($key === 'mywallets')
+                            @if (in_array($key, ['mywallets', 'investmentplan'], true))
                                 <th>Action</th>
                             @endif
                         </tr>
@@ -130,6 +130,21 @@
                                                     type="submit"
                                                     @disabled(empty($row['id']))>
                                                 Delete
+                                            </button>
+                                        </form>
+                                    </td>
+                                @endif
+                                @if ($key === 'investmentplan')
+                                    <td>
+                                        <form method="POST"
+                                              action="{{ route('admin.operation', ['operation' => 'deleteplan']) }}"
+                                              onsubmit="return confirm('Delete this investment plan? Existing investment records may prevent deletion.');">
+                                            @csrf
+                                            <input type="hidden" name="id" value="{{ $row['id'] ?? '' }}">
+                                            <button class="btn btn-danger btn-sm"
+                                                    type="submit"
+                                                    @disabled(empty($row['id']))>
+                                                Delete plan
                                             </button>
                                         </form>
                                     </td>
