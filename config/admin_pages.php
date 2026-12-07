@@ -657,7 +657,7 @@ return ['pages' => [
     'deleteplan' => [
         'title' => 'Delete Plan',
         'legacy' => 'DeletePlan.php',
-        'table' => null,
+        'table' => 'investmentplans',
         'kind' => 'endpoint',
     ],
     'customizesite' => [
