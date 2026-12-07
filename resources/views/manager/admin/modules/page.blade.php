@@ -20,6 +20,49 @@
     <strong>Migration status:</strong> this module is routed through Laravel, uses the application session/CSRF layer, and reads its configured database source with the Query Builder. The original source is preserved in <code>storage/legacy-source/</code> for feature-by-feature reconciliation.
 </div>
 
+@if ($key === 'investmentplan')
+    <div class="card panel">
+        <div class="panel-head">
+            <h2>Add investment plan</h2>
+        </div>
+        <form method="POST" action="{{ route('admin.operation', ['operation' => 'addplan']) }}">
+            @csrf
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px">
+                @foreach ($schemaColumns as $planColumn)
+                    @php
+                        $fieldName = $planColumn['name'];
+                        $fieldType = strtolower($planColumn['type'] ?? 'string');
+                        $isAuto = in_array(strtolower($fieldName), ['id', 'created_at', 'updated_at'], true) || !empty($planColumn['auto_increment']);
+                        $isBoolean = str_contains($fieldType, 'bool') || $fieldType === 'tinyint(1)';
+                        $isLongText = str_contains($fieldType, 'text') || str_contains($fieldType, 'json');
+                        $isNumber = preg_match('/int|decimal|numeric|float|double|real/', $fieldType);
+                        $isDate = str_contains($fieldType, 'date') || str_contains($fieldType, 'time');
+                        $isRequired = empty($planColumn['nullable']) && ($planColumn['default'] ?? null) === null && !$isBoolean;
+                        $fieldLabel = \Illuminate\Support\Str::headline($fieldName);
+                    @endphp
+                    @if (!$isAuto)
+                        <div @if($isLongText) style="grid-column:1/-1" @endif>
+                            <label for="plan_{{ $fieldName }}" style="font-size:12px;font-weight:600">{{ $fieldLabel }}</label>
+                            @if ($isBoolean)
+                                <input type="hidden" name="plan_fields[{{ $fieldName }}]" value="0">
+                                <label style="display:flex;align-items:center;gap:9px;margin-top:10px">
+                                    <input id="plan_{{ $fieldName }}" type="checkbox" name="plan_fields[{{ $fieldName }}]" value="1" @checked(old('plan_fields.'.$fieldName, $planColumn['default'] ?? false))>
+                                    <span>Enabled</span>
+                                </label>
+                            @elseif ($isLongText)
+                                <textarea id="plan_{{ $fieldName }}" name="plan_fields[{{ $fieldName }}]" rows="3" @required($isRequired) placeholder="Enter {{ strtolower($fieldLabel) }}" style="width:100%;margin-top:7px;padding:11px;border:1px solid var(--line);border-radius:10px">{{ old('plan_fields.'.$fieldName) }}</textarea>
+                            @else
+                                <input id="plan_{{ $fieldName }}" name="plan_fields[{{ $fieldName }}]" type="{{ $isNumber ? 'number' : ($isDate ? (str_contains($fieldType, 'time') ? 'datetime-local' : 'date') : 'text') }}" value="{{ old('plan_fields.'.$fieldName) }}" @if($isNumber) step="any" @endif @required($isRequired) placeholder="Enter {{ strtolower($fieldLabel) }}" style="width:100%;margin-top:7px;padding:11px;border:1px solid var(--line);border-radius:10px">
+                            @endif
+                        </div>
+                    @endif
+                @endforeach
+            </div>
+            <button class="btn btn-primary" style="margin-top:16px" type="submit">Add investment plan</button>
+        </form>
+    </div>
+@endif
+
 @if ($key === 'mywallets')
     <div class="card panel">
         <div class="panel-head">
