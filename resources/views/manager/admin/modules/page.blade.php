@@ -10,8 +10,8 @@
 <div class="card panel">
   <div class="panel-head"><h2>Live data · {{ $table }}</h2><span class="badge">{{ count($rows) }} shown</span></div>
   @if($rows)
-  <div class="table-wrap"><table class="data"><thead><tr>@foreach($columns as $column)<th>{{ $column }}</th>@endforeach</tr></thead><tbody>
-  @foreach($rows as $row)<tr>@foreach($columns as $column)<td title="{{ is_scalar($row[$column] ?? null) ? $row[$column] : '' }}">{{ is_scalar($row[$column] ?? null) ? \Illuminate\Support\Str::limit((string)$row[$column], 90) : '—' }}</td>@endforeach</tr>@endforeach
+  <div class="table-wrap"><table class="data"><thead><tr>@foreach($columns as $column)<th>{{ $column }}</th>@endforeach@if($key === 'mywallets')<th>Action</th>@endif</tr></thead><tbody>
+  @foreach($rows as $row)<tr>@foreach($columns as $column)<td title="{{ is_scalar($row[$column] ?? null) ? $row[$column] : '' }}">{{ is_scalar($row[$column] ?? null) ? \Illuminate\Support\Str::limit((string)$row[$column], 90) : '—' }}</td>@endforeach@if($key === 'mywallets')<td><form method="POST" action="{{ route('admin.operation', ['operation' => 'deletewallet']) }}" onsubmit="return confirm('Delete this wallet address? This action cannot be undone.');">@csrf<input type="hidden" name="id" value="{{ $row['id'] ?? '' }}"><button class="btn btn-danger btn-sm" type="submit" @disabled(empty($row['id']))>Delete</button></form></td>@endif</tr>@endforeach
   </tbody></table></div>
   @else <div class="empty">No rows are available, or the table is not present in the configured database.</div>@endif
 </div>
